@@ -50,7 +50,8 @@ click RECORD ──▶ views ──▶ formats (views/sec) ──▶ subscribers
   does numbers — but it earns you nothing permanent.
 - **Seasons** reset the channel and keep the reputation: two licences plus the
   square root of the money that went through it, at +10% each. The top bar shows
-  how far the current season is from that goal.
+  how far the current season is from that goal, and retiring gets you a report
+  card of everything the season published.
 - **Paddy** is not decoration: throw his ball for a burst of production, and pat
   him (once every two minutes) for a small, honest +15%. He also throws his own
   ball once he is on the payroll.
@@ -89,7 +90,7 @@ It is not affiliated with or endorsed by the channel.
 ## Check it
 
 ```sh
-./check.sh                # 361 engine invariants + 75 UI checks (needs npm install for jsdom)
+./check.sh                # 361 engine invariants + 85 UI checks (needs npm install for jsdom)
 ./check.sh playtest       # pacing report from a deliberately dumb bot
 ./check.sh playtest 90 --curve   # and the growth curve every two minutes
 ```

@@ -165,11 +165,26 @@
         '<p style="color:#7fa3bf;font-size:11px">The game saves itself every ten seconds. Copy this if you want to move the channel somewhere else, or paste one in and reload.</p>' +
         '<textarea id="save-box" spellcheck="false" style="width:100%;height:90px;background:#061826;color:#cfe6fb;border:1px solid rgba(126,196,255,.3);font:inherit;font-size:10px;padding:8px"></textarea>' +
         '</div>' +
-        '<div class="footer"><button id="sheet-import">Import this save</button><button id="sheet-ok">Close</button></div>'
+        '<div class="footer"><button id="sheet-wipe" style="border-color:rgba(255,107,107,.5);color:#ff6b6b">Delete this channel</button><button id="sheet-import">Import this save</button><button id="sheet-ok">Close</button></div>'
     );
     var box = q('save-box');
     box.value = E.save(state);
     q('sheet-ok').onclick = closeSheet;
+    q('sheet-wipe').onclick = function () {
+      if (!window.confirm('Start the channel again from nothing? Everything in this save goes.')) return;
+      try {
+        localStorage.removeItem(KEY);
+      } catch (e) {
+        /* nothing to remove */
+      }
+      state = E.createState(Math.floor(Math.random() * 1e9));
+      E.pushLog(state, 'A new channel. A phone, a tripod, and a dog who has done this before.', 'milestone');
+      galleryBuilt = -1;
+      builtTab = null;
+      closeSheet();
+      renderAll(true);
+      persist();
+    };
     q('sheet-import').onclick = function () {
       var loaded = E.load(box.value);
       if (!loaded) {
@@ -249,6 +264,7 @@
 
   function renderAll(first) {
     renderHeader();
+    updateDots();
     renderRates();
     buildShop(tab, first);
     renderTrophies();
@@ -265,7 +281,26 @@
     renderGallery();
     renderBoard();
     renderPaddy();
+    updateDots();
     drainPending();
+  }
+
+  function updateDots() {
+    var bridgeDot = q('bridge-dot');
+    var reviewDot = q('review-dot');
+    if (bridgeDot) {
+      var anyAffordable = C.bridges.some(function (b) {
+        return !state.bridges[b.id] && state.cash >= E.bridgeBudget(b, b.forecast);
+      });
+      bridgeDot.classList.toggle('on', !!anyAffordable);
+    }
+    if (reviewDot) {
+      reviewDot.classList.toggle('on', Object.keys(state.archive).length > (state.flags.seenReviews || 0));
+    }
+  }
+
+  function markReviewsSeen() {
+    state.flags.seenReviews = Object.keys(state.archive).length;
   }
 
   function renderHeader() {
@@ -522,6 +557,7 @@
         '<div>permanent bonus <b id="bonus"></b></div>' +
         '</div>' +
         '<div class="meter" style="margin-top:8px"><i id="meter"></i><span class="mark" style="left:' + (100 / 2.5) + '%"></span></div>' +
+        '<div class="readout" style="margin-top:4px"><div style="grid-column:1/-1;color:#7fa3bf">left: nothing holding it up \u00b7 line: it just passes \u00b7 right: showing off</div></div>' +
         '<p style="color:#7fa3bf;margin-top:12px">Everything in the bank: <b>' + fmt(state.cash) + '</b>. A bridge is not one material: starve a material and the capacity falls off a cliff, because the three multiply.</p>' +
         '</div>' +
         '<div class="footer"><button id="sheet-cancel">Walk away</button><button id="sheet-run">Run the load test</button></div>'
@@ -619,6 +655,46 @@
     var afford = state.cash >= spend;
     run.disabled = !afford;
     run.textContent = afford ? 'Run the load test' : 'Not enough cash (' + fmt(spend - state.cash) + ' short)';
+  }
+
+  function showSeasonReport(report, gain) {
+    var counts = {};
+    report.grades.forEach(function (g) {
+      counts[g.grade] = (counts[g.grade] || 0) + 1;
+    });
+    var tally = Object.keys(counts)
+      .sort()
+      .map(function (g) {
+        return g + ' \u00d7' + counts[g];
+      })
+      .join(' \u00b7 ');
+    openSheet(
+      '<header><h3>Season ' + report.season + ', wrapped</h3></header>' +
+        '<div class="body">' +
+        '<p style="font-size:14px;color:#e5f3ff">' + pick(C.prestige.lines) + '</p>' +
+        '<div class="grid2">' +
+        '<div>bridges reviewed<b>' + report.grades.length + ' / ' + C.bridges.length + '</b></div>' +
+        '<div>grades<b>' + (tally || 'none') + '</b></div>' +
+        '<div>views<b>' + fmt(report.views) + '</b></div>' +
+        '<div>subscribers<b>' + fmt(report.subs) + '</b></div>' +
+        '<div>cash through the channel<b>' + fmt(report.cash) + '</b></div>' +
+        '<div>licences gained<b>+' + gain + '</b></div>' +
+        '</div>' +
+        '<p class="kicker">The bridges, as they went out</p>' +
+        (report.grades.length
+          ? report.grades
+              .map(function (g) {
+                return '<div class="row ' + (g.grade === 'F' ? '' : 'bridge') + '" style="border-bottom:1px dotted rgba(126,196,255,.15);padding:4px 0;font-size:11px">' +
+                  '<b>' + g.grade + '</b> \u00b7 ' + g.name + '</div>';
+              })
+              .join('')
+          : '<p style="color:#7fa3bf">None. A season of formats and admin.</p>') +
+        '<p style="color:#7fa3bf;margin-top:12px">Season ' + (report.season + 1) + ' starts with +' + gain + ' licences in the drawer, which is +' +
+        Math.round(gain * C.prestige.bonusPerLicence * 100) + '% on everything you do.</p>' +
+        '</div>' +
+        '<div class="footer"><button id="sheet-ok">Back to work</button></div>'
+    );
+    q('sheet-ok').onclick = closeSheet;
   }
 
   function splitText(id) {
@@ -797,9 +873,11 @@
       E.record(state);
       var v = q('views');
       v.style.color = '#fff6cf';
+      v.style.transform = 'scale(1.02)';
       setTimeout(function () {
         v.style.color = '';
-      }, 90);
+        v.style.transform = '';
+      }, 80);
     };
 
     q('pat').onclick = function () {
@@ -829,6 +907,7 @@
           .forEach(function (b) {
             b.classList.toggle('on', b === btn);
           });
+        if (tab === 'reviews') markReviewsSeen();
         buildShop(tab);
       };
     });
@@ -852,11 +931,27 @@
       );
       q('sheet-cancel').onclick = closeSheet;
       q('sheet-do').onclick = function () {
-        E.prestige(state);
+        // the report card is written before the reset, because after it the
+        // only thing left in the world is a phone and a tripod again
+        var report = {
+          season: state.season,
+          grades: C.bridges
+            .filter(function (b) {
+              return state.bridges[b.id];
+            })
+            .map(function (b) {
+              return { name: b.name, grade: state.bridges[b.id].grade };
+            }),
+          views: state.totals.views,
+          subs: state.totals.subs,
+          cash: state.totals.cash,
+          peak: E.derive(state).viewsPerSec,
+        };
+        var res = E.prestige(state);
         persist();
-        closeSheet();
         galleryBuilt = -1;
         renderAll(true);
+        showSeasonReport(report, res.gain);
       };
     };
 
@@ -865,8 +960,12 @@
     });
 
     document.addEventListener('keydown', function (ev) {
+      var onButton = ev.target && ev.target.tagName === 'BUTTON';
+      var sheetOpen = q('modal').classList.contains('on');
       if (ev.code === 'Space') {
+        if (onButton) return; // the button will handle its own space bar
         ev.preventDefault();
+        if (sheetOpen) return; // a sheet is a conversation, not a click target
         // a fast typist is still one person: throttle to something human
         if (!wire._space || Date.now() - wire._space > 90) {
           wire._space = Date.now();
@@ -881,7 +980,10 @@
         var pat = E.patPaddy(state);
         if (pat.ok) paddyLine = pat.line;
       }
-      if (ev.key === 'h' || ev.key === 'H') showHelpSheet();
+      if (ev.key === 'h' || ev.key === 'H') {
+        if (sheetOpen) closeSheet();
+        else showHelpSheet();
+      }
       if (ev.key === 'Escape') closeSheet();
     });
 

@@ -132,6 +132,7 @@ main {
 
 .counter { padding: 14px 14px 6px; }
 .counter .big {
+  transition: transform 80ms ease;
   font-size: 42px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -208,7 +209,8 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
   color: var(--muted);
 }
 .tabs button.on { color: var(--ink); background: var(--chalk); border-color: var(--chalk); font-weight: 700; }
-.tabs button .dot { color: var(--amber); }
+.tabs button .dot { color: var(--amber); opacity: 0; transition: opacity 140ms ease; }
+.tabs button .dot.on { opacity: 1; }
 
 /* ------------------------------------------------------------------ shop */
 

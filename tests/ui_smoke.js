@@ -99,6 +99,23 @@ function click(doc, sel) {
   var record = doc.querySelector('#record');
   ok(!!record, 'there is a Record button');
 
+  // the space bar records; a space bar on a focused button belongs to the button
+  var key = function (target) {
+    target.dispatchEvent(new a.win.KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }));
+  };
+  key(doc.body);
+  await wait(120);
+  key(doc.body);
+  await wait(120);
+  key(doc.body);
+  key(doc.body); // immediately after: the anti-autofire throttle eats this one
+  await wait(250);
+  ok(text(doc, '#views') === '3', 'the space bar makes three videos and not four (' + text(doc, '#views') + ')');
+  await wait(120);
+  key(doc.querySelector('#record'));
+  await wait(250);
+  ok(text(doc, '#views') === '3', 'a space on the button is left to the button (' + text(doc, '#views') + ')');
+
   for (var i = 0; i < 20; i++) click(doc, '#record');
   await wait(250); // the panel refreshes on its own clock
   var views = parseFloat(text(doc, '#views'));
@@ -176,6 +193,9 @@ function click(doc, sel) {
     return acc + parseInt(bdoc.querySelector('#val-' + k).textContent, 10);
   }, 0);
   ok(split === 100, 'the split always totals 100% (' + split + ')');
+  ok(text(bdoc, '#sheet').indexOf('nothing holding it up') !== -1, 'the capacity bar says which side is which');
+  var bdot = bdoc.querySelector('#bridge-dot');
+  ok(!!bdot && bdot.classList.contains('on'), 'the Bridges tab shows a dot when a job is affordable');
 
   // set the perfect mix and a generous budget, then run it
   var bridge = null;
@@ -256,8 +276,12 @@ function click(doc, sel) {
   var adoc = ar.doc;
 
   click(adoc, '#tabs button[data-tab="reviews"]');
+  var rdot = adoc.querySelector('#review-dot');
+  ok(!!rdot && rdot.classList.contains('on'), 'the Reviews tab flags a review you have not read');
   var binder = adoc.querySelectorAll('#shop .bridge-card');
   ok(binder.length === 1, 'the binder holds the one review so far');
+  await wait(200);
+  ok(!adoc.querySelector('#review-dot').classList.contains('on'), 'and the flag clears once you have read it');
   ok(binder[0].textContent.indexOf('season 1') !== -1, 'and says which season it came from');
   ok(binder[0].textContent.length > 120, 'and prints the review itself');
 
@@ -308,6 +332,8 @@ function click(doc, sel) {
   // make the season affordable and press it
   var rich = JSON.parse(b.win.localStorage.getItem('truss-me-engineer.save.v3'));
   rich.totals.cash = C.prestige.requirement * 4;
+  var graded = C.bridges[0];
+  rich.bridges[graded.id] = { eff: 1.12, grade: 'A', spend: graded.cost, alloc: { steel: 50, concrete: 30, cable: 20 } };
   rich.lastSave = Date.now();
   b.win.localStorage.setItem('truss-me-engineer.save.v3', JSON.stringify(rich));
   var c3 = await boot(JSON.stringify(rich));
@@ -316,7 +342,13 @@ function click(doc, sel) {
   ok(c3.doc.querySelector('#modal').classList.contains('on'), 'it asks first');
   ok(text(c3.doc, '#sheet').indexOf('licence') !== -1, 'and explains the licences');
   click(c3.doc, '#sheet-do');
+  await wait(150);
   ok(text(c3.doc, '#season') === '2', 'season two begins');
+  ok(text(c3.doc, '#sheet').indexOf('wrapped') !== -1, 'and season one gets a report card');
+  ok(text(c3.doc, '#sheet').indexOf(graded.name) !== -1, 'listing the bridge that went out');
+  ok(text(c3.doc, '#sheet').indexOf('A') !== -1, 'with the grade it earned');
+  click(c3.doc, '#sheet-ok');
+  ok(!c3.doc.querySelector('#modal').classList.contains('on'), 'and the report closes onto a fresh season');
   ok(parseFloat(text(c3.doc, '#licences')) >= 1, 'with licences on the wall');
   ok(text(c3.doc, '#gallery-count').indexOf('0 / 10') === 0, 'and a gallery that has to be rebuilt');
   ok(c3.errors.length === 0, 'no uncaught errors on the prestige path', c3.errors.join('; '));
