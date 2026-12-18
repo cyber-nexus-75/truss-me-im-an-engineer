@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Truss Me, I'm An Engineer</title>
+<link rel="stylesheet" href="src/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23061826'/><path d='M1 11h14M3 11V8m10 3V8M2 8h12' stroke='%23ffb703' fill='none' stroke-width='1.4'/></svg>" />
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>Truss Me, I&rsquo;m An Engineer</h1>
+      <p>a channel sim for a child stuck in an engineer&rsquo;s body</p>
+    </div>
+    <div class="hud">
+      <div>SEASON <b id="season">1</b></div>
+      <div class="lic">LICENCES <b id="licences">0</b></div>
+      <button id="prestige" title="Reset the channel, keep the reputation">NEW SEASON</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="col left">
+      <section class="panel">
+        <h2>On Camera <span class="hint" id="status">idle</span></h2>
+        <div class="counter">
+          <div class="big" id="views">0</div>
+          <div class="unit">views in the bank</div>
+        </div>
+        <button id="record"><span class="rec">&#9679;</span>Record a video</button>
+        <div class="rates">
+          <div><span>views / sec</span><b id="vps">0</b></div>
+          <div><span>subs / sec</span><b id="sps">0</b></div>
+          <div><span>cash / sec</span><b id="cps">0</b></div>
+          <div><span>per click</span><b id="cpc">1</b></div>
+          <div><span>multiplier</span><b id="mult">1.00&times;</b></div>
+          <div><span>subs</span><b id="subs">0</b></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Paddy <span class="hint" id="paddy-duty">resting</span></h2>
+        <div class="panel-body">
+          <div class="paddy-row">
+            <svg class="paddy-dog" viewBox="0 0 62 48" aria-label="a dog, drawn in chalk">
+              <g fill="none" stroke="#dbeeff" stroke-width="1.6" stroke-linecap="round">
+                <path d="M8 34h34c4 0 7-2 7-6s-3-7-7-7H24l-6-6h-6l3 6H8z" />
+                <path d="M14 34v6m8-6v6m20-6v6m6-6v6" />
+                <path d="M20 21c-2-4-6-4-6 0" />
+                <path d="M49 21c3-1 5-4 3-7" />
+                <circle cx="13" cy="30" r="1.1" fill="#dbeeff" stroke="none" />
+                <path d="M3 14l6 4 5-3" stroke="#ffb703" />
+              </g>
+            </svg>
+            <div class="paddy-line" id="paddy-line">Paddy is asleep under the desk. The channel is fine. Paddy is fine.</div>
+          </div>
+          <div class="paddy-actions">
+            <button id="ball">Throw the ball</button>
+          </div>
+          <div class="cooldown-bar"><i id="cooldown"></i></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Comments <span class="hint">the audience has opinions</span></h2>
+        <div class="panel-body feed" id="feed"></div>
+      </section>
+    </div>
+
+    <div class="col mid">
+      <nav class="tabs" id="tabs">
+        <button data-tab="formats" class="on">Formats</button>
+        <button data-tab="kit">Kit</button>
+        <button data-tab="channel">Channel</button>
+        <button data-tab="deals">Sponsors</button>
+        <button data-tab="bridges">Bridges <span class="dot" id="bridge-dot">&bull;</span></button>
+      </nav>
+      <section class="panel" style="flex:1">
+        <h2 id="shop-title">Formats <span class="hint" id="shop-hint">paid in views</span></h2>
+        <div class="panel-body"><div class="shop" id="shop"></div></div>
+      </section>
+    </div>
+
+    <div class="col right">
+      <section class="panel">
+        <h2>The Bridge Gallery <span class="hint" id="gallery-count">0 / 10</span></h2>
+        <div class="gallery" id="gallery"></div>
+        <div class="trophies" id="trophies"></div>
+      </section>
+      <section class="panel" style="flex:1">
+        <h2>On the Board <span class="hint">episodes &amp; milestones</span></h2>
+        <div class="panel-body feed" id="board"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toasts"></div>
+
+<script src="src/content.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

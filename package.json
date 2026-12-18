@@ -1,0 +1,14 @@
+{
+  "name": "truss-me-im-an-engineer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An incremental channel sim for a real civil engineer. Open index.html.",
+  "scripts": {
+    "test": "node tests/run_tests.js",
+    "test:ui": "node tests/ui_smoke.js",
+    "playtest": "node tools/playtest.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
