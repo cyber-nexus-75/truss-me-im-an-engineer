@@ -264,6 +264,63 @@ ok(a.log[a.log.length - 1].text === b.log[b.log.length - 1].text, 'the same seed
 
 /* ------------------------------------------------------------------ */
 
+describe('A pat is small and slow');
+
+s = fresh();
+s.views = 1e5;
+E.buy(s, 'formats', 'ringlight');
+var patViews = E.derive(s).viewsPerSec;
+var pat = E.patPaddy(s);
+ok(pat.ok, 'Paddy accepts a pat');
+ok(near(E.derive(s).viewsPerSec, patViews * E.CHECK.patBuff, 1e-9), 'a pat is worth its percentage immediately');
+ok(s.pats === 1 && s.lifetime.pats === 1, 'the pat is counted, for the stats sheet');
+ok(!E.patPaddy(s).ok, 'and Paddy needs a while before the next one');
+E.tick(s, E.CHECK.patTime + 0.5);
+ok(near(E.derive(s).viewsPerSec, patViews, 1e-9), 'the pat wears off on its own');
+ok(s.patCooldown > 0, 'but the cooldown outlasts the buff, so it is a treat and not a tactic');
+E.tick(s, E.CHECK.patCooldown);
+ok(E.patPaddy(s).ok, 'and then he is available again');
+
+/* ------------------------------------------------------------------ */
+
+describe('The review binder survives the seasons');
+
+s = fresh();
+s.cash = 1e9;
+var first = C.bridges[0];
+E.loadTest(s, first.id, perfect(first), first.forecast);
+ok(!!s.archive[first.id], 'a built bridge writes its review into the binder');
+ok(s.archive[first.id].grade === 'A', 'with the grade it earned');
+ok(s.archive[first.id].review.length > 80, 'and the review text itself');
+ok(s.archive[first.id].season === 1, 'and the season it happened in');
+
+var archiveBefore = JSON.stringify(s.archive);
+s.totals.cash = C.prestige.requirement;
+E.prestige(s);
+ok(JSON.stringify(s.archive) === archiveBefore, 'a new season does not empty the binder');
+ok(Object.keys(s.bridges).length === 0, 'even though the bridges have to be rebuilt');
+
+// a worse grade in a later season must not erase a better review
+s.cash = 1e9;
+var worse = E.loadTest(s, first.id, { steel: 100, concrete: 0, cable: 0 }, 2.5);
+ok(worse.ok && worse.grade.id === 'F', 'a terrible rebuild still happens');
+ok(s.archive[first.id].grade === 'A', 'and the binder keeps the better review');
+ok(s.trophies[first.id].grade === 'A', 'the trophy shelf keeps the better grade too');
+
+/* ------------------------------------------------------------------ */
+
+describe('The season goal');
+
+s = fresh();
+ok(E.seasonProgress(s) === 0, 'a new season is zero per cent of the way to the goal');
+s.totals.cash = C.prestige.requirement / 2;
+ok(near(E.seasonProgress(s), 0.5, 1e-9), 'half the money is half the bar');
+s.totals.cash = C.prestige.requirement * 10;
+ok(E.seasonProgress(s) === 1, 'and the bar stops at full, however rich you get');
+ok(E.canPrestige(s), 'which is exactly when the season can be retired');
+
+/* ------------------------------------------------------------------ */
+
 describe('Milestones fire once and are never lost');
 
 s = fresh();

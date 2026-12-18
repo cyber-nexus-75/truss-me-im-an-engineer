@@ -89,6 +89,24 @@ the bot driving).
 The trophy shelf keeps the best grade a bridge has ever earned, across seasons,
 because that is the only thing in the game that is purely a record of taste.
 
+## What the player keeps
+
+Three different kinds of reward, because a game that only ever hands out
+multipliers has nothing to remember:
+
+- **Grades** are multipliers, and they are what a season is for.
+- **Trophies** keep the best grade a bridge has ever earned, across seasons — a
+  record of taste, not of power.
+- **The binder** keeps the review text itself, with its season. A player who
+  grades the fish arch bridge an A in season one still has that paragraph in
+  season four, when the same bridge is rebuilt in a hurry for a B. The writing is
+  the collectible, which is the only kind of collectible a channel sim can
+  honestly offer.
+
+`STATS` exposes the lifetime counters and the raw save, with export/import. If a
+player is going to trust a browser's `localStorage` with an hour of their life,
+they should be able to take the file with them.
+
 ## Time
 
 - Real time drives the simulation at up to 10 render ticks a second; the tick
@@ -101,6 +119,9 @@ because that is the only thing in the game that is purely a record of taste.
   with a 25% chance of a double-views buff. Once you hire him as Chief Morale
   Officer he does it himself, which makes him the only upgrade in the game that
   changes the *texture* of play rather than a number.
+- **A pat** is deliberately weak and slow: +15% for 30 seconds, on a two-minute
+  cooldown that outlasts the buff. It cannot be stacked into a strategy, which is
+  the point — it is the button that exists because the dog is there.
 
 ## What the tests caught
 

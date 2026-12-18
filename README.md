@@ -8,6 +8,8 @@ on-camera review that makes the whole channel bigger.
 Built to be handed to [Real Civil Engineer](https://www.youtube.com/@RealCivilEngineerGaming)
 and played in a browser tab. No install, no build step, no network calls.
 
+**Play it:** <https://cyber-nexus-75.github.io/truss-me-im-an-engineer/>
+
 ## Play it
 
 Double-click `index.html`. That is the whole setup — it runs from `file://`.
@@ -47,9 +49,19 @@ click RECORD ──▶ views ──▶ formats (views/sec) ──▶ subscribers
   permanent multiplier on everything. A collapse is still a video, and the video
   does numbers — but it earns you nothing permanent.
 - **Seasons** reset the channel and keep the reputation: two licences plus the
-  square root of the money that went through it, at +10% each.
+  square root of the money that went through it, at +10% each. The top bar shows
+  how far the current season is from that goal.
+- **Paddy** is not decoration: throw his ball for a burst of production, and pat
+  him (once every two minutes) for a small, honest +15%. He also throws his own
+  ball once he is on the payroll.
+- **The review binder** keeps every bridge review you have earned, with the grade
+  and the season. Seasons do not empty it — it is the only thing in the game that
+  is a record of taste rather than a multiplier.
+- **Stats** shows the lifetime numbers and the whole save, with copy-paste
+  export/import so a channel can move between machines.
 
-Keyboard: **space** records, **B** throws Paddy's ball, **Esc** closes a sheet.
+Keyboard: **space** records, **B** throws Paddy's ball, **P** pats him, **H** opens
+the help sheet, **Esc** closes a sheet.
 
 ## Where the references live
 
@@ -77,15 +89,15 @@ It is not affiliated with or endorsed by the channel.
 ## Check it
 
 ```sh
-./check.sh                # 341 engine invariants + 53 UI checks (needs npm install for jsdom)
+./check.sh                # 361 engine invariants + 75 UI checks (needs npm install for jsdom)
 ./check.sh playtest       # pacing report from a deliberately dumb bot
 ./check.sh playtest 90 --curve   # and the growth curve every two minutes
 ```
 
 The engine is a pure state machine with no DOM and no clock, so it tests
 headlessly. The UI test boots the real page in jsdom and presses the real
-buttons: record, buy, switch tabs, run a load test, publish a review, start a
-new season.
+buttons: record, buy, switch tabs, run a load test, publish a review, pat the
+dog, read the binder, export and import a save, start a new season.
 
 Pacing as measured by the bot (a person is slower; the bot buys optimally every
 half second):

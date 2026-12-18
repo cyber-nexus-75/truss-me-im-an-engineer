@@ -23,6 +23,9 @@
   var CLICK_SHARE = 0.01; // a click is worth this much of a second of production
   var BALL_COOLDOWN = 25; // seconds
   var BALL_SECONDS = 45; // seconds of production in one throw
+  var PAT_COOLDOWN = 120; // seconds
+  var PAT_BUFF = 1.15; // a pat is worth this much to the whole channel
+  var PAT_TIME = 30; // seconds of pat
   var OFFLINE_RATE = 0.5;
   var OFFLINE_CAP = 8 * 3600;
   var VIRAL_SECONDS = 240; // a collapse video does numbers
@@ -39,7 +42,7 @@
       season: 1,
       licences: 0,
       rng: (seed || 1337) >>> 0,
-      lifetime: { views: 0, subs: 0, cash: 0, bridges: 0, clicks: 0 },
+      lifetime: { views: 0, subs: 0, cash: 0, bridges: 0, clicks: 0, balls: 0, pats: 0 },
       totals: { views: 0, subs: 0, cash: 0 },
       clicks: 0,
       formats: {},
@@ -51,6 +54,10 @@
       milestones: {},
       cooldown: 0,
       buff: { mult: 1, time: 0 },
+      pat: { mult: 1, time: 0 },
+      patCooldown: 0,
+      pats: 0,
+      archive: {},
       log: [],
       pending: [],
       flags: {},
@@ -124,7 +131,8 @@
     }
 
     var buffMult = state.buff.time > 0 ? state.buff.mult : 1;
-    var viewsPerSec = formatRate * m.views * m.all * buffMult;
+    var patMult = state.pat && state.pat.time > 0 ? state.pat.mult : 1;
+    var viewsPerSec = formatRate * m.views * m.all * buffMult * patMult;
     // A click is a nudge, not an engine: 1 view, plus a slice of a second of
     // what the channel already produces. Clicking stays useful without
     // out-growing the formats, and it cannot compound on itself.
@@ -231,6 +239,11 @@
       state.buff.time = Math.max(0, state.buff.time - dt);
       if (state.buff.time === 0) state.buff.mult = 1;
     }
+    if (state.pat.time > 0) {
+      state.pat.time = Math.max(0, state.pat.time - dt);
+      if (state.pat.time === 0) state.pat.mult = 1;
+    }
+    if (state.patCooldown > 0) state.patCooldown = Math.max(0, state.patCooldown - dt);
     if (state.cooldown > 0) state.cooldown = Math.max(0, state.cooldown - dt);
 
     var events = checkMilestones(state);
@@ -258,6 +271,7 @@
     state.totals.subs += newSubs;
     state.lifetime.subs += newSubs;
     state.cooldown = BALL_COOLDOWN;
+    state.lifetime.balls = (state.lifetime.balls || 0) + 1;
 
     var line = pick(c.paddy.ballLines, state);
     if (rnd(state) < 0.25) {
@@ -267,6 +281,22 @@
     if (!automatic) pushLog(state, line, 'paddy');
     else pushLog(state, 'Paddy threw his own ball. ' + line, 'paddy');
     return { ok: true, gain: gain, line: line };
+  }
+
+  /**
+   * A pat is small and slow on purpose: a nudge for the channel, and the only
+   * button in the game that exists purely because the dog is there.
+   */
+  function patPaddy(state) {
+    if (state.patCooldown > 0) return { ok: false, why: 'cooldown' };
+    var c = C();
+    state.pat = { mult: PAT_BUFF, time: PAT_TIME };
+    state.patCooldown = PAT_COOLDOWN;
+    state.pats++;
+    state.lifetime.pats = (state.lifetime.pats || 0) + 1;
+    var line = pick(c.paddy.pats, state);
+    pushLog(state, line, 'paddy');
+    return { ok: true, line: line, mult: PAT_BUFF, time: PAT_TIME };
   }
 
   function pick(list, state) {
@@ -333,6 +363,18 @@
     };
     state.lifetime.bridges++;
 
+    // the review is the thing you keep: a binder that survives every season
+    var prev = state.archive[bridgeId];
+    if (!prev || grade.min > (prev.min === undefined ? -1 : prev.min)) {
+      state.archive[bridgeId] = {
+        grade: grade.id,
+        eff: eff,
+        review: bridge.reviews[grade.id] || bridge.reviews[String(grade.id).charAt(0)] || bridge.reviews.C,
+        season: state.season,
+        min: grade.min,
+      };
+    }
+
     var trophy = state.trophies[bridgeId];
     if (!trophy || grade.min > (trophy.min === undefined ? -1 : trophy.min)) {
       state.trophies[bridgeId] = { grade: grade.id, eff: eff, min: grade.min };
@@ -376,6 +418,11 @@
     return 2 + Math.floor(Math.sqrt(state.totals.cash / req));
   }
 
+  function seasonProgress(state) {
+    var req = C().prestige.requirement;
+    return Math.max(0, Math.min(1, state.totals.cash / req));
+  }
+
   function canPrestige(state) {
     return prestigeGain(state) > 0;
   }
@@ -397,6 +444,8 @@
     state.bridges = {};
     state.cooldown = 0;
     state.buff = { mult: 1, time: 0 };
+    state.pat = { mult: 1, time: 0 };
+    state.patCooldown = 0;
     pushLog(state, 'Season ' + state.season + '. ' + pick(c.prestige.lines, state), 'prestige');
     return { ok: true, gain: gain };
   }
@@ -469,7 +518,7 @@
     }
     // tolerate a state written before a currency existed
     state.totals = state.totals || { views: 0, subs: 0, cash: 0 };
-    state.lifetime = state.lifetime || { views: 0, subs: 0, cash: 0, bridges: 0, clicks: 0 };
+    state.lifetime = state.lifetime || { views: 0, subs: 0, cash: 0, bridges: 0, clicks: 0, balls: 0, pats: 0 };
     state.buff = state.buff || { mult: 1, time: 0 };
     state.v = SAVE_VERSION;
     return state;
@@ -485,6 +534,7 @@
     SAVE_VERSION: SAVE_VERSION,
     CONV_BASE: CONV_BASE,
     BALL_COOLDOWN: BALL_COOLDOWN,
+    PAT_COOLDOWN: PAT_COOLDOWN,
     OFFLINE_CAP: OFFLINE_CAP,
     OFFLINE_RATE: OFFLINE_RATE,
     createState: createState,
@@ -495,11 +545,13 @@
     canBuy: canBuy,
     priceOf: priceOf,
     throwBall: throwBall,
+    patPaddy: patPaddy,
     bridgeBudget: bridgeBudget,
     efficiency: efficiency,
     gradeFor: gradeFor,
     loadTest: loadTest,
     canPrestige: canPrestige,
+    seasonProgress: seasonProgress,
     prestigeGain: prestigeGain,
     prestige: prestige,
     offline: offline,
@@ -512,6 +564,9 @@
       convBase: CONV_BASE,
       clickShare: CLICK_SHARE,
       ballCooldown: BALL_COOLDOWN,
+      patCooldown: PAT_COOLDOWN,
+      patBuff: PAT_BUFF,
+      patTime: PAT_TIME,
       ballSeconds: BALL_SECONDS,
       viralSeconds: VIRAL_SECONDS,
       offlineCap: OFFLINE_CAP,

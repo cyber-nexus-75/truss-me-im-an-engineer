@@ -116,6 +116,75 @@
     q('sheet-ok').onclick = closeSheet;
   }
 
+  function showHelpSheet() {
+    openSheet(
+      '<header><h3>How this works</h3></header>' +
+        '<div class="body">' +
+        '<p><b>Record</b> to make views. <b>Formats</b> turn views into views per second. Those views become <b>subscribers</b>, subscribers become <b>sponsorship cash</b>, and cash becomes <b>bridges</b>.</p>' +
+        '<p><b>Bridges</b> are the point. Pick a site, choose how the money is split between steel, concrete and cable, and decide how far over the brief to spend. The site survey says what the bridge wants; the traffic forecast is always above the brief, so matching the survey at 100% grades a B. The grade is arithmetic, not luck, and it is a permanent multiplier on everything this season.</p>' +
+        '<div class="grid2">' +
+        '<div><b>Space</b>record a video</div>' +
+        '<div><b>B</b>throw the ball</div>' +
+        '<div><b>P</b>pat Paddy</div>' +
+        '<div><b>H</b>this sheet</div>' +
+        '</div>' +
+        '<p>A collapsed bridge is still a video and the video does numbers, but it earns you nothing permanent. Reviews are kept in the binder forever.</p>' +
+        '<p>Retire the season any time after the goal in the top bar: you keep <b>Engineer\u2019s Licences</b> at +10% each, the milestones and the binder. Away from the game Paddy keeps filming at half rate for up to eight hours.</p>' +
+        '<p style="color:#7fa3bf">Unofficial fan game, built for a real civil engineer. Not affiliated with the channel.</p>' +
+        '</div>' +
+        '<div class="footer"><button id="sheet-ok">Got it</button></div>'
+    );
+    q('sheet-ok').onclick = closeSheet;
+  }
+
+  function showStatsSheet() {
+    var d = E.derive(state);
+    var mins = Math.floor(state.t / 60);
+    var grades = Object.keys(state.trophies).map(function (k) {
+      return state.trophies[k].grade;
+    });
+    var best = grades.sort()[0] || '-';
+    openSheet(
+      '<header><h3>Channel stats</h3></header>' +
+        '<div class="body">' +
+        '<div class="grid2">' +
+        '<div>views, all time<b>' + fmt(state.lifetime.views) + '</b></div>' +
+        '<div>subscribers, all time<b>' + fmt(state.lifetime.subs) + '</b></div>' +
+        '<div>cash, all time<b>' + fmt(state.lifetime.cash) + '</b></div>' +
+        '<div>videos recorded<b>' + state.lifetime.clicks + '</b></div>' +
+        '<div>balls thrown<b>' + (state.lifetime.balls || 0) + '</b></div>' +
+        '<div>pats given<b>' + (state.lifetime.pats || 0) + '</b></div>' +
+        '<div>bridges reviewed<b>' + state.lifetime.bridges + '</b></div>' +
+        '<div>best grade ever<b>' + best + '</b></div>' +
+        '<div>seasons<b>' + state.season + '</b></div>' +
+        '<div>licences<b>' + state.licences + '</b></div>' +
+        '<div>time on the channel<b>' + (mins >= 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : mins + 'm') + '</b></div>' +
+        '<div>this season<b>' + fmt(d.viewsPerSec) + ' views/s</b></div>' +
+        '</div>' +
+        '<p class="kicker">Save</p>' +
+        '<p style="color:#7fa3bf;font-size:11px">The game saves itself every ten seconds. Copy this if you want to move the channel somewhere else, or paste one in and reload.</p>' +
+        '<textarea id="save-box" spellcheck="false" style="width:100%;height:90px;background:#061826;color:#cfe6fb;border:1px solid rgba(126,196,255,.3);font:inherit;font-size:10px;padding:8px"></textarea>' +
+        '</div>' +
+        '<div class="footer"><button id="sheet-import">Import this save</button><button id="sheet-ok">Close</button></div>'
+    );
+    var box = q('save-box');
+    box.value = E.save(state);
+    q('sheet-ok').onclick = closeSheet;
+    q('sheet-import').onclick = function () {
+      var loaded = E.load(box.value);
+      if (!loaded) {
+        box.value = 'That is not a save. Nothing was imported.';
+        return;
+      }
+      state = loaded;
+      persist();
+      closeSheet();
+      galleryBuilt = -1;
+      renderAll(true);
+      toast('Save imported. The channel is where you left it.');
+    };
+  }
+
   function showAwaySheet(away, gains) {
     var mins = Math.round(away / 60);
     openSheet(
@@ -202,12 +271,17 @@
   function renderHeader() {
     q('season').textContent = state.season;
     q('licences').textContent = state.licences;
+    var prog = E.seasonProgress(state);
+    q('season-pct').textContent = (prog * 100).toFixed(prog < 0.1 ? 1 : 0) + '%';
     var btn = q('prestige');
     btn.disabled = !E.canPrestige(state);
     btn.textContent = E.canPrestige(state)
       ? 'NEW SEASON (+' + E.prestigeGain(state) + ')'
       : 'NEW SEASON';
-    q('status').textContent = state.buff.time > 0 ? 'ball bonus ' + Math.ceil(state.buff.time) + 's' : 'rolling';
+    var tags = [];
+    if (state.buff.time > 0) tags.push('ball ' + Math.ceil(state.buff.time) + 's');
+    if (state.pat.time > 0) tags.push('pat +15% ' + Math.ceil(state.pat.time) + 's');
+    q('status').textContent = tags.length ? tags.join(' \u00b7 ') : 'rolling';
   }
 
   function renderRates() {
@@ -227,6 +301,12 @@
     btn.disabled = !ready;
     btn.textContent = ready ? 'Throw the ball' : 'Ball in play \u00b7 ' + Math.ceil(state.cooldown) + 's';
     q('cooldown').style.width = ((1 - state.cooldown / E.BALL_COOLDOWN) * 100).toFixed(1) + '%';
+    var patBtn = q('pat');
+    if (patBtn) {
+      var patReady = state.patCooldown <= 0;
+      patBtn.disabled = !patReady;
+      patBtn.textContent = patReady ? 'Pat Paddy' : 'Pat ready in ' + Math.ceil(state.patCooldown) + 's';
+    }
     q('paddy-line').textContent = paddyLine;
     q('paddy-duty').textContent = state.channel.paddyjob ? 'chief morale officer' : 'resting';
   }
@@ -269,14 +349,21 @@
       name === 'kit' ? 'paid in views' :
       name === 'channel' ? 'paid in subscribers' :
       name === 'deals' ? 'paid in subscribers' :
-      'paid in cash';
+      name === 'bridges' ? 'paid in cash' :
+      'every bridge you have graded, kept';
     q('shop-title').firstChild.nodeValue = {
       formats: 'Formats ',
       kit: 'Kit ',
       channel: 'Channel ',
       deals: 'Sponsors ',
       bridges: 'Bridges ',
+      reviews: 'The Review Binder ',
     }[name];
+
+    if (name === 'reviews') {
+      buildBinder(host);
+      return;
+    }
 
     if (name === 'bridges') {
       C.bridges.forEach(function (b, i) {
@@ -358,6 +445,31 @@
     return el;
   }
 
+  function buildBinder(host) {
+    var ids = Object.keys(state.archive);
+    if (!ids.length) {
+      var empty = document.createElement('div');
+      empty.className = 'item';
+      empty.innerHTML =
+        '<div class="name">Nothing in the binder yet</div>' +
+        '<div class="blurb">Grade a bridge on camera and the review lives here forever. Seasons do not empty it.</div>';
+      host.appendChild(empty);
+      return;
+    }
+    C.bridges.forEach(function (b) {
+      var entry = state.archive[b.id];
+      if (!entry) return;
+      var el = document.createElement('div');
+      el.className = 'bridge-card done';
+      el.innerHTML =
+        '<div class="title"><div class="name">' + b.name + '</div>' +
+        '<div class="grade ' + entry.grade + '">' + entry.grade + '</div></div>' +
+        '<div class="span">' + b.span + ' \u00b7 season ' + entry.season + ' \u00b7 capacity ' + pct(entry.eff) + '</div>' +
+        '<div class="survey" style="font-style:italic">' + entry.review + '</div>';
+      host.appendChild(el);
+    });
+  }
+
   function wants(b) {
     var w = b.weights;
     return 'steel ' + Math.round(w.steel * 100) + ' \u00b7 concrete ' + Math.round(w.concrete * 100) + ' \u00b7 cable ' + Math.round(w.cable * 100);
@@ -402,7 +514,7 @@
         '</div>' +
         '<button id="sheet-survey" style="margin-top:8px;font-size:10.5px;padding:5px 8px">Match the survey exactly</button>' +
         '<p class="kicker" style="margin-top:14px">Budget: <b id="budget-val"></b> of the brief</p>' +
-        '<input type="range" id="budget" min="60" max="250" step="5" style="width:100%;accent-color:#ffb703" />' +
+        '<input type="range" id="budget" min="60" max="250" step="5" aria-label="Budget, per cent of the brief" style="width:100%;accent-color:#ffb703" />' +
         '<div class="readout">' +
         '<div>capacity <b id="eff"></b></div>' +
         '<div>grade <b id="grade"></b></div>' +
@@ -457,7 +569,7 @@
   function matRow(key, label) {
     return (
       '<div class="mat"><span>' + label + '</span>' +
-      '<input id="alloc-' + key + '" type="range" min="0" max="100" step="1" />' +
+      '<input id="alloc-' + key + '" type="range" min="0" max="100" step="1" aria-label="' + label + ' share of the budget, per cent" />' +
       '<span class="val" id="val-' + key + '"></span></div>'
     );
   }
@@ -690,6 +802,17 @@
       }, 90);
     };
 
+    q('pat').onclick = function () {
+      var res = E.patPaddy(state);
+      if (res.ok) {
+        paddyLine = res.line;
+        renderFeed();
+      }
+    };
+
+    q('help').onclick = showHelpSheet;
+    q('stats').onclick = showStatsSheet;
+
     q('ball').onclick = function () {
       var res = E.throwBall(state);
       if (res.ok) {
@@ -754,6 +877,11 @@
         var res = E.throwBall(state);
         if (res.ok) paddyLine = res.line;
       }
+      if (ev.key === 'p' || ev.key === 'P') {
+        var pat = E.patPaddy(state);
+        if (pat.ok) paddyLine = pat.line;
+      }
+      if (ev.key === 'h' || ev.key === 'H') showHelpSheet();
       if (ev.key === 'Escape') closeSheet();
     });
 

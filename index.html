@@ -16,8 +16,11 @@
     </div>
     <div class="hud">
       <div>SEASON <b id="season">1</b></div>
+      <div>NEXT SEASON <b id="season-pct">0%</b></div>
       <div class="lic">LICENCES <b id="licences">0</b></div>
       <button id="prestige" title="Reset the channel, keep the reputation">NEW SEASON</button>
+      <button id="stats" title="Channel stats, and save export / import">STATS</button>
+      <button id="help" title="How this works">?</button>
     </div>
   </header>
 
@@ -58,6 +61,7 @@
           </div>
           <div class="paddy-actions">
             <button id="ball">Throw the ball</button>
+            <button id="pat">Pat Paddy</button>
           </div>
           <div class="cooldown-bar"><i id="cooldown"></i></div>
         </div>
@@ -76,6 +80,7 @@
         <button data-tab="channel">Channel</button>
         <button data-tab="deals">Sponsors</button>
         <button data-tab="bridges">Bridges <span class="dot" id="bridge-dot">&bull;</span></button>
+        <button data-tab="reviews">Reviews <span class="dot" id="review-dot">&bull;</span></button>
       </nav>
       <section class="panel" style="flex:1">
         <h2 id="shop-title">Formats <span class="hint" id="shop-hint">paid in views</span></h2>

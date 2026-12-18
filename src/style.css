@@ -344,3 +344,8 @@ button:disabled { opacity: 0.38; cursor: not-allowed; }
   main { grid-template-columns: 1fr; }
   .col.right { display: flex; }
 }
+
+/* Motion is decoration here; the numbers do the work. */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

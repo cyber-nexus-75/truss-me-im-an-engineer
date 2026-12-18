@@ -512,6 +512,14 @@
         'Ball thrown. Two minutes of running. One very happy black Labrador.',
         'The ball came back wet. You do not ask about the route.',
       ],
+      pats: [
+        'You pat Paddy. Paddy leans into it. Morale up, views up.',
+        'Paddy has accepted one (1) pat and would like it noted on the drawing.',
+        'You pat the apprentice. He rolls over. The channel is briefly perfect.',
+        'Paddy thumps his tail against the desk leg. It is keeping time with the intro.',
+        'Paddy rests his chin on your arm. You are going to have to type around him now.',
+        'Paddy has been patted. He has asked for a review of the pat. Nine out of ten.',
+      ],
       found: [
         'Paddy has found a stick. It is a chonker log and he can barely carry it.',
         'Paddy has dug up an old survey drawing. Somebody\u2019s bridge, years ago.',
@@ -536,6 +544,15 @@
       'The algorithm has decided today is a truss day. You do not argue with the algorithm.',
       'An architect has entered the chat. The chat is not pleased.',
       'Paddy\u2019s channel uploaded a pupdate. It is outperforming yours again.',
+      'COMMENT: "my bridge got a B in your video and I have not recovered"',
+      'COMMENT: "please do NOT review my local footbridge, my mum walks on it"',
+      'COMMENT: "the way you say structurally questionable gives me a headache"',
+      'COMMENT: "is the dog a civil engineer"',
+      'COMMENT: "I have watched this bridge review four times and I still cannot do a truss"',
+      'COMMENT: "16"',
+      'A viewer has sent a photo of a bridge they are worried about. It is fine. It is always fine.',
+      'You have been recognised in a car park next to a footbridge. You reviewed the footbridge.',
+      'The comment section is arguing about culverts again.',
     ],
 
     /* Prestige. */

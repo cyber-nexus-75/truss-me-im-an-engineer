@@ -241,6 +241,56 @@ function click(doc, sel) {
 
   /* ---------------------------------------------------------------- */
 
+  console.log('\nThe binder, the help sheet and the stats sheet');
+
+  var archived = E.createState(3);
+  archived.cash = 1e9;
+  archived.totals.cash = C.prestige.requirement / 4;
+  archived.lifetime.balls = 4;
+  archived.lifetime.pats = 2;
+  archived.pats = 2;
+  var b0 = C.bridges[0];
+  E.loadTest(archived, b0.id, { steel: 50, concrete: 30, cable: 20 }, b0.forecast);
+  archived.lastSave = Date.now();
+  var ar = await boot(E.save(archived));
+  var adoc = ar.doc;
+
+  click(adoc, '#tabs button[data-tab="reviews"]');
+  var binder = adoc.querySelectorAll('#shop .bridge-card');
+  ok(binder.length === 1, 'the binder holds the one review so far');
+  ok(binder[0].textContent.indexOf('season 1') !== -1, 'and says which season it came from');
+  ok(binder[0].textContent.length > 120, 'and prints the review itself');
+
+  ok(text(adoc, '#season-pct') === '25%', 'the header shows progress to the next season (' + text(adoc, '#season-pct') + ')');
+
+  click(adoc, '#help');
+  ok(adoc.querySelector('#modal').classList.contains('on'), 'the help sheet opens');
+  ok(text(adoc, '#sheet').indexOf('Bridges') !== -1, 'and explains the bridges');
+  ok(text(adoc, '#sheet').indexOf('Space') !== -1, 'and the keys');
+  click(adoc, '#sheet-ok');
+
+  click(adoc, '#stats');
+  ok(adoc.querySelector('#modal').classList.contains('on'), 'the stats sheet opens');
+  ok(text(adoc, '#sheet').indexOf('balls thrown') !== -1, 'with the ball count');
+  ok(text(adoc, '#sheet').indexOf('pats given') !== -1, 'and the pat count');
+  var box = adoc.querySelector('#save-box');
+  ok(!!box && box.value.indexOf('"views"') !== -1, 'and the save, ready to copy');
+
+  // import a doctored save through the sheet
+  var spendable = JSON.parse(box.value);
+  spendable.views = 777;
+  box.value = JSON.stringify(spendable);
+  click(adoc, '#sheet-import');
+  await wait(200);
+  ok(text(adoc, '#views') === '777', 'importing a save replaces the channel (' + text(adoc, '#views') + ')');
+
+  adoc.querySelector('#pat').dispatchEvent(new ar.win.MouseEvent('click', { bubbles: true }));
+  await wait(200);
+  ok(adoc.querySelector('#pat').disabled, 'a pat puts the pat button on cooldown');
+  ok(ar.errors.length === 0, 'no uncaught errors in the binder and sheets', ar.errors.join('; '));
+
+  /* ---------------------------------------------------------------- */
+
   console.log('\nMilestones, ball and seasons');
 
   click(bdoc, '#ball');
