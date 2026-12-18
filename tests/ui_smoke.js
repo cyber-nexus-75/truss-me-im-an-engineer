@@ -133,6 +133,14 @@ function click(doc, sel) {
   await wait(400);
   ok(parseFloat(text(doc, '#views')) > 0, 'the drip keeps landing while the page runs');
 
+  var pitches = doc.querySelectorAll('#pitches .pitch');
+  ok(pitches.length === 3, 'three filming ideas are on the board');
+  pitches[0].dispatchEvent(new a.win.MouseEvent('click', { bubbles: true }));
+  await wait(250);
+  ok(text(doc, '#pitch-hint') === 'thinking', 'filming one spends the hand');
+  ok(doc.querySelectorAll('#pitches .pitch').length === 0, 'and the offers go away');
+  ok(text(doc, '#feed').indexOf('You filmed') !== -1, 'the video is in the feed');
+
   ok(text(doc, '#feed').indexOf('June 2020') !== -1, 'the feed opens with the channel\u2019s first day');
   ok(text(doc, '#board').indexOf('subs') !== -1, 'the board lists the milestones ahead');
   ok(text(doc, '#gallery-count').indexOf('0 / 10') === 0, 'the bridge gallery starts empty');

@@ -527,6 +527,24 @@
       ],
     },
 
+    /* Pitches: the filming decision. Three offers, take one, wait for the next
+     * batch. Small money, but it is the only choice in the game that is about
+     * what to say rather than what to buy. */
+    pitches: [
+      { id: 'comments', kind: 'views', name: 'Answer the comments', blurb: 'Somebody has drawn a red circle around your worst detail. Address it.' },
+      { id: 'dog', kind: 'subs', name: 'Put Paddy in the video', blurb: 'No script, no truss: the apprentice, a stick, and a puddle.' },
+      { id: 'sponsor', kind: 'cash', name: 'Sponsor read, straight face', blurb: 'Thirty seconds of sincerity about a product you have never used.' },
+      { id: 'carpark', kind: 'views', name: 'Bridge review: the car park one', blurb: 'You have photos, you have opinions, the parish council has a lawyer.' },
+      { id: 'short', kind: 'views', name: 'A 40-second short about culverts', blurb: 'Nobody asked. Everybody watches. The algorithm demanded it.' },
+      { id: 'live', kind: 'subs', name: 'Go live and build it badly', blurb: 'On purpose. The chat will not be able to tell the difference.' },
+      { id: 'pupdate', kind: 'cash', name: 'Film a pupdate for Paddy', blurb: 'His audience pays better than yours and you both know it.' },
+      { id: 'booshter', kind: 'cash', name: 'Open a Booshter Box on camera', blurb: 'You know exactly what is in it. You are still going to react.' },
+      { id: 'myth', kind: 'subs', name: 'Myth: paint is structural', blurb: 'It is not. You will demonstrate this with a model and great delight.' },
+      { id: 'beavers', kind: 'subs', name: 'Check on the beavers', blurb: 'Season sixteen of a colony that has learned absolutely nothing.' },
+      { id: 'architect', kind: 'views', name: 'Respond to the architect', blurb: 'One comment, forty minutes of video, no regrets at all.' },
+      { id: 'tidy', kind: 'cash', name: 'The unglamorous drainage video', blurb: 'Nobody clicks it. The people who click it never leave.' },
+    ],
+
     ticker: [
       'COMMENT: "that bridge is going to fall down" \u2014 1.2k likes',
       'COMMENT: "truss me, I\u2019m an engineer" \u2014 every video, forever',
@@ -569,6 +587,13 @@
         'You have signed off on more bridges than you have crossed.',
         'Everyone says the early videos were better. Everyone is wrong. Watch season two.',
       ],
+    },
+
+    /* What the audience says when one of those ideas goes out. */
+    pitchReplies: {
+      views: 'It does numbers, and the numbers are mostly from people who came for the arrow.',
+      subs: 'Subscribers arrive in a lump. Somebody says "here for the dog, staying for the trusses".',
+      cash: 'The sponsor is delighted. You feel approximately 4% less clean.',
     },
 
     /* One-liners the UI shows when something first happens. */

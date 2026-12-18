@@ -22,6 +22,7 @@
   var tickerAcc = 0;
   var paddyLine = '';
   var galleryBuilt = -1;
+  var pitchKey = '';
   var allocState = null;
 
   /* --------------------------------------------------------------- utils */
@@ -272,6 +273,7 @@
     renderBoard();
     renderFeed();
     renderPaddy();
+    renderPitches();
   }
 
   function render() {
@@ -281,6 +283,7 @@
     renderGallery();
     renderBoard();
     renderPaddy();
+    renderPitches();
     updateDots();
     drainPending();
   }
@@ -818,6 +821,49 @@
   }
 
   /* ---------------------------------------------------------------- feed */
+
+  var PITCH_LABEL = {
+    views: '+30s of views',
+    subs: '+40s of subscribers',
+    cash: '+40s of sponsorship',
+  };
+
+  function renderPitches() {
+    var host = q('pitches');
+    if (!host) return;
+    var offers = E.pitches(state);
+    var key = offers.length ? offers.join(',') : 'cooling:' + Math.ceil(state.pitchCooldown);
+    if (key === pitchKey) return;
+    pitchKey = key;
+    if (!offers.length) {
+      host.innerHTML =
+        '<div class="item"><div class="blurb">Nothing pitched yet. The next batch of ideas arrives in ' +
+        Math.ceil(state.pitchCooldown) + ' seconds, and Paddy is not helping.</div></div>';
+      q('pitch-hint').textContent = 'thinking';
+      return;
+    }
+    q('pitch-hint').textContent = 'pick one';
+    host.innerHTML = '';
+    offers.forEach(function (id) {
+      var idea = E.findItem(C, 'pitches', id);
+      if (!idea) return;
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'item pitch afford';
+      el.innerHTML =
+        '<div class="name">' + idea.name + '</div>' +
+        '<div class="cost">' + (PITCH_LABEL[idea.kind] || '') + '</div>' +
+        '<div class="blurb">' + idea.blurb + '</div>';
+      el.onclick = function () {
+        var res = E.film(state, id);
+        if (!res.ok) return;
+        E.pushLog(state, 'You filmed: ' + res.idea.name + '.', 'milestone');
+        toast(res.idea.name + ' \u2014 published');
+        renderAll(true);
+      };
+      host.appendChild(el);
+    });
+  }
 
   function renderFeed() {
     var host = q('feed');

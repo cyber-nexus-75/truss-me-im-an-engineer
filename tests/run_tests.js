@@ -283,6 +283,55 @@ ok(E.patPaddy(s).ok, 'and then he is available again');
 
 /* ------------------------------------------------------------------ */
 
+describe('What should I film?');
+
+s = fresh();
+var offers = E.pitches(s);
+ok(offers.length === 3, 'the engine deals three ideas at a time');
+ok(new Set(offers).size === 3, 'and they are three different ideas');
+ok(
+  offers.every(function (id) {
+    return !!E.findItem(C, 'pitches', id);
+  }),
+  'and every idea exists in the content'
+);
+
+var twins = [E.pitches(E.createState(9)), E.pitches(E.createState(9))];
+ok(JSON.stringify(twins[0]) === JSON.stringify(twins[1]), 'the same seed deals the same hand');
+
+var notOffered = C.pitches
+  .map(function (p) {
+    return p.id;
+  })
+  .filter(function (id) {
+    return offers.indexOf(id) === -1;
+  })[0];
+ok(!E.film(s, notOffered).ok, 'you cannot film an idea nobody pitched');
+ok(!E.film(s, 'nonsense').ok, 'nor an idea that does not exist');
+
+s.views = 1e6;
+E.buy(s, 'formats', 'ringlight');
+s.subs = 5000;
+E.buy(s, 'deals', 'vpn');
+var before = { views: s.views, subs: s.subs, cash: s.cash };
+var picked = offers[0];
+var idea = E.findItem(C, 'pitches', picked);
+var shot = E.film(s, picked);
+ok(shot.ok, 'filming an offered idea works');
+var after = { views: s.views, subs: s.subs, cash: s.cash };
+if (idea.kind === 'views') ok(after.views > before.views, 'a views idea pays views');
+if (idea.kind === 'subs') ok(after.subs > before.subs, 'a subscribers idea pays subscribers');
+if (idea.kind === 'cash') ok(after.cash > before.cash, 'a cash idea pays cash');
+ok(shot.gain > 0, 'and never pays nothing');
+ok(s.pitch === null, 'the hand is spent');
+ok(s.pitchCooldown > 0, 'and there is a wait before the next batch');
+ok(E.pitches(s).length === 0, 'during which there is nothing to pitch');
+E.tick(s, E.CHECK.pitchCooldown + 1);
+ok(E.pitches(s).length === 3, 'then three fresh ideas arrive');
+ok(s.lifetime.pitches === 1, 'the filming is counted for the stats sheet');
+
+/* ------------------------------------------------------------------ */
+
 describe('The review binder survives the seasons');
 
 s = fresh();

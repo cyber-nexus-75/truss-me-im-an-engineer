@@ -55,6 +55,10 @@ click RECORD ──▶ views ──▶ formats (views/sec) ──▶ subscribers
 - **Paddy** is not decoration: throw his ball for a burst of production, and pat
   him (once every two minutes) for a small, honest +15%. He also throws his own
   ball once he is on the payroll.
+- **What should I film?** Three ideas at a time — answer the comments, put the
+  dog in the video, do the sponsor read with a straight face. Pick one and it
+  pays about half a minute of whatever it is about, then the next batch arrives.
+  It is the only decision in the game about what to say rather than what to buy.
 - **The review binder** keeps every bridge review you have earned, with the grade
   and the season. Seasons do not empty it — it is the only thing in the game that
   is a record of taste rather than a multiplier.
@@ -90,7 +94,7 @@ It is not affiliated with or endorsed by the channel.
 ## Check it
 
 ```sh
-./check.sh                # 361 engine invariants + 85 UI checks (needs npm install for jsdom)
+./check.sh                # 375 engine invariants + 89 UI checks (needs npm install for jsdom)
 ./check.sh playtest       # pacing report from a deliberately dumb bot
 ./check.sh playtest 90 --curve   # and the growth curve every two minutes
 ```

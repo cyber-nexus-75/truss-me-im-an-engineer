@@ -26,6 +26,8 @@
   var PAT_COOLDOWN = 120; // seconds
   var PAT_BUFF = 1.15; // a pat is worth this much to the whole channel
   var PAT_TIME = 30; // seconds of pat
+  var PITCH_COOLDOWN = 90; // seconds between batches of ideas
+  var PITCH_OFFERS = 3;
   var OFFLINE_RATE = 0.5;
   var OFFLINE_CAP = 8 * 3600;
   var VIRAL_SECONDS = 240; // a collapse video does numbers
@@ -58,6 +60,8 @@
       patCooldown: 0,
       pats: 0,
       archive: {},
+      pitch: null,
+      pitchCooldown: 0,
       log: [],
       pending: [],
       flags: {},
@@ -244,6 +248,7 @@
       if (state.pat.time === 0) state.pat.mult = 1;
     }
     if (state.patCooldown > 0) state.patCooldown = Math.max(0, state.patCooldown - dt);
+    if (state.pitchCooldown > 0) state.pitchCooldown = Math.max(0, state.pitchCooldown - dt);
     if (state.cooldown > 0) state.cooldown = Math.max(0, state.cooldown - dt);
 
     var events = checkMilestones(state);
@@ -281,6 +286,63 @@
     if (!automatic) pushLog(state, line, 'paddy');
     else pushLog(state, 'Paddy threw his own ball. ' + line, 'paddy');
     return { ok: true, gain: gain, line: line };
+  }
+
+  /**
+   * Three things you could film. The engine deals them with the seeded RNG so a
+   * save and a test see the same offers as the player did.
+   */
+  function pitches(state) {
+    var c = C();
+    if (state.pitchCooldown > 0) return [];
+    if (state.pitch && state.pitch.length) return state.pitch;
+    var pool = c.pitches.slice();
+    var hand = [];
+    while (hand.length < PITCH_OFFERS && pool.length) {
+      hand.push(pool.splice(Math.floor(rnd(state) * pool.length) % pool.length, 1)[0].id);
+    }
+    state.pitch = hand;
+    return hand;
+  }
+
+  function pitchById(id) {
+    return findItem(C(), 'pitches', id);
+  }
+
+  /**
+   * Filming an idea pays about half a minute of whatever the pitch is about,
+   * with a floor so the first one is never worth nothing.
+   */
+  function film(state, id) {
+    var c = C();
+    var idea = pitchById(id);
+    if (!idea) return { ok: false, why: 'no such idea' };
+    if (!state.pitch || state.pitch.indexOf(id) === -1) return { ok: false, why: 'not offered' };
+    var d = derive(state);
+    var gain = 0;
+    if (idea.kind === 'views') {
+      gain = d.viewsPerSec * 30 + d.clickPower * 25;
+      addViews(state, gain);
+      var subsBonus = gain * d.subsFrom;
+      state.subs += subsBonus;
+      state.totals.subs += subsBonus;
+      state.lifetime.subs += subsBonus;
+    } else if (idea.kind === 'subs') {
+      gain = d.subsPerSec * 40 + 5;
+      state.subs += gain;
+      state.totals.subs += gain;
+      state.lifetime.subs += gain;
+    } else {
+      gain = d.cashPerSec * 40 + 2;
+      state.cash += gain;
+      state.totals.cash += gain;
+      state.lifetime.cash += gain;
+    }
+    state.pitch = null;
+    state.pitchCooldown = PITCH_COOLDOWN;
+    state.lifetime.pitches = (state.lifetime.pitches || 0) + 1;
+    pushLog(state, 'You filmed: ' + idea.name + '. ' + c.pitchReplies[idea.kind], 'milestone');
+    return { ok: true, idea: idea, gain: gain, kind: idea.kind };
   }
 
   /**
@@ -446,6 +508,8 @@
     state.buff = { mult: 1, time: 0 };
     state.pat = { mult: 1, time: 0 };
     state.patCooldown = 0;
+    state.pitch = null;
+    state.pitchCooldown = 0;
     pushLog(state, 'Season ' + state.season + '. ' + pick(c.prestige.lines, state), 'prestige');
     return { ok: true, gain: gain };
   }
@@ -546,6 +610,8 @@
     priceOf: priceOf,
     throwBall: throwBall,
     patPaddy: patPaddy,
+    pitches: pitches,
+    film: film,
     bridgeBudget: bridgeBudget,
     efficiency: efficiency,
     gradeFor: gradeFor,
@@ -567,6 +633,8 @@
       patCooldown: PAT_COOLDOWN,
       patBuff: PAT_BUFF,
       patTime: PAT_TIME,
+      pitchCooldown: PITCH_COOLDOWN,
+      pitchOffers: PITCH_OFFERS,
       ballSeconds: BALL_SECONDS,
       viralSeconds: VIRAL_SECONDS,
       offlineCap: OFFLINE_CAP,

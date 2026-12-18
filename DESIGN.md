@@ -89,6 +89,29 @@ the bot driving).
 The trophy shelf keeps the best grade a bridge has ever earned, across seasons,
 because that is the only thing in the game that is purely a record of taste.
 
+## The only choice that is about what to say
+
+Clickers have one verb and it is "buy". Twenty minutes of buying is a spreadsheet
+with jokes, so between bridges there is a second, much cheaper decision: three
+film ideas, take one, wait ninety seconds. Each pays about half a minute of the
+currency it is about — views for a comment reply, subscribers for putting the dog
+in the video, cash for the sponsor read — with a floor so the first one is never
+worth nothing.
+
+Three rules keep it honest:
+
+1. **It is never the optimal grind.** Thirty to forty seconds of production every
+   ninety is a 30-40% uplift for a player who is paying attention, and nothing at
+   all for one who is not. Ignoring it does not stall the game; the bot in
+   `tools/playtest.js` ignores it, which is why the published pacing is the
+   floor rather than the ceiling.
+2. **The hand is dealt, not chosen.** Three offers out of twelve, by the seeded
+   RNG, so a save and a test see what the player saw, and there is always
+   something on the board you would not have picked yourself.
+3. **It costs nothing to lose.** No resource, no fail state, no missed day. A
+   pitch is a joke with a small number attached, which is exactly what the
+   channel is.
+
 ## What the player keeps
 
 Three different kinds of reward, because a game that only ever hands out
